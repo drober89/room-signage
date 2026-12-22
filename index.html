@@ -479,15 +479,6 @@
           console.warn('Could not load saved settings:', e);
         }
 
-        // URL override keeps each kiosk tablet locked to its room even if localStorage clears on reboot
-        const urlRoomIdx = params.get('roomIndex');
-        if (urlRoomIdx !== null && urlRoomIdx !== '') {
-          const parsed = Number(urlRoomIdx);
-          if (Number.isInteger(parsed) && parsed >= 0 && parsed < state.rooms.length) {
-            state.activeRoomIndex = parsed;
-          }
-        }
-
         applyActiveRoomToState(state.activeRoomIndex);
         syncRoomSelectOptions();
 
