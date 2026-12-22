@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en" style="height: 100%; overflow: hidden; margin: 0; overscroll-behavior: none;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administration Conference Room Sign</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      overscroll-behavior: none;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.35);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+    /* Subtle glow card matching the tablet bezel design */
+    .glow-open {
+      background: linear-gradient(160deg, rgba(6, 78, 59, 0.42) 0%, rgba(2, 44, 34, 0.65) 100%);
+      border: 1.5px solid rgba(16, 185, 129, 0.72);
+      box-shadow: 0 0 36px -6px rgba(16, 185, 129, 0.32), inset 0 0 28px -10px rgba(16, 185, 129, 0.2);
+    }
+    .glow-soon {
+      background: linear-gradient(160deg, rgba(120, 53, 15, 0.48) 0%, rgba(69, 26, 3, 0.68) 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.8);
+      box-shadow: 0 0 36px -6px rgba(245, 158, 11, 0.35), inset 0 0 28px -10px rgba(251, 191, 36, 0.2);
+    }
+    .glow-busy {
+      background: linear-gradient(160deg, rgba(136, 19, 55, 0.5) 0%, rgba(76, 5, 25, 0.72) 100%);
+      border: 1.5px solid rgba(244, 63, 94, 0.8);
+      box-shadow: 0 0 36px -6px rgba(244, 63, 94, 0.35), inset 0 0 28px -10px rgba(244, 63, 94, 0.22);
+    }
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.68; }
+    }
+    .animate-pulse-soft {
+      animation: pulse-soft 2.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="w-screen h-[100dvh] bg-[#020617] flex items-center justify-center p-0 m-0 overflow-hidden" style="background-color: #020617; color: #f8fafc; margin: 0; overflow: hidden; overscroll-behavior: none;">
+
+  <!-- Tablet Frame (strictly locked to 16:10 aspect ratio via exact JS math) -->
+  <div id="tablet-frame" class="rounded-[20px] overflow-hidden border border-slate-800/90 shadow-2xl bg-[#050b18] flex flex-row relative shrink-0" style="box-sizing: border-box; flex-shrink: 0; overflow: hidden;">
+
+    <!-- Left Accent Edge Strip -->
+    <div id="left-edge-strip" class="h-full w-3 sm:w-4 shrink-0 bg-emerald-500 transition-colors duration-500 shadow-[0_0_24px_rgba(16,185,129,0.55)]"></div>
+
+    <!-- Main 2-Column Content (grid-rows-[100%] traps both columns strictly inside 16:10 height) -->
+    <div class="flex-1 grid grid-cols-12 grid-rows-[100%] min-w-0 min-h-0 h-full overflow-hidden">
+
+      <!-- ================================================================= -->
+      <!-- LEFT COLUMN: Room Title + Glowing Status Card                     -->
+      <!-- ================================================================= -->
+      <section id="left-pane" class="col-span-6 p-4 sm:p-6 lg:p-8 flex flex-col gap-3 sm:gap-4 min-h-0 h-full overflow-hidden transition-colors duration-500 bg-gradient-to-br from-[#031914] via-[#041416] to-[#050b18]">
+        <div class="shrink-0">
+          <h1 id="display-room-name" class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
+            Administrative Conference Room
+          </h1>
+        </div>
+
+        <!-- Glowing Status Card -->
+        <div id="status-card" class="flex-1 min-h-0 overflow-hidden rounded-[20px] p-4 sm:p-6 lg:p-7 flex flex-col justify-between glow-open transition-all duration-500">
+          <div class="flex-1 min-h-0 flex flex-col justify-center">
+            <!-- Badge -->
+            <div class="flex items-center gap-2.5 mb-2">
+              <span id="status-badge-dot" class="w-3.5 h-3.5 rounded-full bg-emerald-400"></span>
+              <span id="status-badge-text" class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.14em] text-emerald-300">
+                Available Now
+              </span>
+            </div>
+
+            <!-- Big Status Headline -->
+            <div id="status-headline" class="text-5xl sm:text-7xl lg:text-8xl font-black tracking-tight text-white leading-none">
+              OPEN
+            </div>
+
+            <!-- Subline -->
+            <p id="status-subline" class="mt-3 text-lg sm:text-2xl lg:text-3xl font-bold text-slate-100 leading-snug">
+              No more meetings today
+            </p>
+          </div>
+
+          <!-- Divider + Progress Bar -->
+          <div class="pt-4 border-t border-white/15 shrink-0">
+            <div class="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider font-mono-num mb-2">
+              <span id="progress-left-label" class="text-white/95">OPEN</span>
+              <span id="progress-right-label" class="text-emerald-300">OPEN</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-900/75 border border-white/10 overflow-hidden">
+              <div id="status-progress-bar" class="h-full rounded-full bg-emerald-400 transition-all duration-500" style="width: 15%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- RIGHT COLUMN: Date/Clock + Timeline Bar + Free/Busy Schedule      -->
+      <!-- ================================================================= -->
+      <aside class="col-span-6 p-4 sm:p-6 lg:p-8 flex flex-col justify-between min-h-0 h-full overflow-hidden bg-[#050b18] border-l border-slate-800/70">
+        <div class="flex flex-col gap-4 flex-1 min-h-0">
+
+          <!-- Top Date & Clock Row -->
+          <div class="flex items-baseline justify-between gap-4 pb-3 border-b border-slate-800/80">
+            <div id="display-date" class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight leading-tight">
+              Thu, Dec 17, 2026
+            </div>
+            <div id="display-clock" class="text-xl sm:text-2xl lg:text-3xl font-extrabold font-mono-num text-white tracking-tight leading-tight shrink-0">
+              2:06 PM
+            </div>
+          </div>
+
+          <!-- Timeline Bar + Legend -->
+          <div>
+            <div class="flex items-center justify-end gap-3 text-[11px] font-bold mb-1.5">
+              <span class="flex items-center gap-1.5 text-emerald-400"><span class="w-2 h-2 rounded-[2px] bg-emerald-500"></span>Open</span>
+              <span class="flex items-center gap-1.5 text-amber-400"><span class="w-2 h-2 rounded-[2px] bg-amber-400"></span>Soon</span>
+              <span class="flex items-center gap-1.5 text-rose-400"><span class="w-2 h-2 rounded-[2px] bg-rose-500"></span>Busy</span>
+            </div>
+
+            <div class="rounded-2xl bg-slate-900/45 border border-slate-800/90 p-2.5 sm:p-3">
+              <!-- Bar Container -->
+              <div id="timeline-bar" class="relative w-full h-14 sm:h-16 rounded-xl bg-emerald-600 border border-emerald-400/40 overflow-hidden">
+                <!-- Subtle vertical hour grid lines -->
+                <div id="timeline-grid" class="absolute inset-0 pointer-events-none"></div>
+                <!-- Busy / Soon blocks rendered dynamically -->
+                <div id="timeline-blocks" class="absolute inset-0"></div>
+                <!-- Current time needle -->
+                <div id="timeline-now-line" class="hidden absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_8px_rgba(255,255,255,0.95)] z-20">
+                  <div class="w-2.5 h-2.5 -ml-[4px] -mt-0.5 rounded-full bg-white shadow"></div>
+                </div>
+              </div>
+
+              <!-- Hour Labels (Every 2 hours starting at 7A) -->
+              <div id="timeline-labels" class="flex justify-between mt-2.5 px-0.5 text-[11px] font-mono-num font-bold text-slate-300">
+                <span>7A</span><span>9A</span><span>11A</span><span>1P</span><span>3P</span><span>5P</span><span>7P</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Today's Free / Busy Schedule -->
+          <div class="flex-1 flex flex-col min-h-0">
+            <h2 class="text-xs font-extrabold uppercase tracking-[0.12em] text-slate-400 mb-2">
+              Today's Free / Busy Schedule
+            </h2>
+            <div id="schedule-list" class="flex-1 overflow-y-auto custom-scroll space-y-2 pr-1">
+              <!-- Rows injected dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Footer Bar -->
+        <footer class="flex flex-wrap items-center justify-between gap-2 pt-3 mt-2 border-t border-slate-800/70 shrink-0">
+          <div id="sync-status" class="text-xs font-semibold text-indigo-400 truncate max-w-[240px]">
+            Syncing calendar feed...
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-open-settings" type="button" title="Settings (PIN Protected)" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/90 cursor-pointer transition ml-0.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
+        </footer>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SETTINGS MODAL                                                        -->
+  <!-- ===================================================================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl text-white max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h3 class="text-xl font-extrabold tracking-tight">Room Sign Settings</h3>
+          <p class="text-xs text-slate-400">Configure calendar feeds, room title & PIN</p>
+        </div>
+        <button id="btn-close-modal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="settings-form" autocomplete="off" class="space-y-4">
+        <div>
+          <label for="input-room-select" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+            Active Room Preset (1–6)
+          </label>
+          <select id="input-room-select"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-indigo-500 cursor-pointer">
+            <option value="0">1. Administrative Conference Room</option>
+            <option value="1">2. Tower Classroom A</option>
+            <option value="2">3. Tower Classroom B</option>
+            <option value="3">4. Classroom 1/OB</option>
+            <option value="4">5. Tower Conference Room</option>
+            <option value="5">6. Atrium Classroom</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="input-room-name" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+            Room Name
+          </label>
+          <input id="input-room-name" type="text"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
+            placeholder="Administrative Conference Room" />
+        </div>
+
+        <div>
+          <label for="input-apps-script-url" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+            Google Apps Script Web App URL
+          </label>
+          <div class="flex gap-2">
+            <input id="input-apps-script-url" type="url"
+              class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs font-mono-num text-white focus:outline-none focus:border-indigo-500"
+              placeholder="https://script.google.com/macros/s/.../exec" />
+            <button id="btn-test-feed" type="button"
+              class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white cursor-pointer shrink-0 transition">
+              Test
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="input-ics-url" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+            Selected Room iCal / ICS URL
+          </label>
+          <input id="input-ics-url" type="url"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs font-mono-num text-white focus:outline-none focus:border-indigo-500"
+            placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" />
+        </div>
+
+        <!-- Preview Date/Time Override -->
+        <div class="pt-3 border-t border-slate-800">
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-300">
+              Preview Date / Time Override
+            </label>
+            <button id="btn-clear-preview-dt" type="button" class="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 cursor-pointer">
+              Reset to Now
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="input-preview-date" type="date"
+              class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono-num text-white focus:outline-none focus:border-indigo-500" />
+            <input id="input-preview-time" type="time"
+              class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono-num text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <!-- Settings PIN Code -->
+        <div class="pt-3 border-t border-slate-800">
+          <label for="input-settings-pin" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+            Settings PIN Code (4 digits)
+          </label>
+          <input id="input-settings-pin" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="1234" autocomplete="new-password" data-lpignore="true" data-1p-ignore
+            class="w-32 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm font-mono-num tracking-widest text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <!-- Easter Egg Video URL -->
+        <div class="pt-3 border-t border-slate-800">
+          <label for="input-easter-egg-url" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+            Easter Egg Video URL (YouTube / .mp4 / .webm)
+          </label>
+          <input id="input-easter-egg-url" type="url"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs font-mono-num text-white focus:outline-none focus:border-indigo-500"
+            placeholder="https://youtu.be/... or https://example.com/video.mp4" />
+          <p class="text-[11px] text-slate-500 mt-1">Trigger: Tap the room title 5 times quickly.</p>
+        </div>
+
+        <div id="modal-feedback" class="hidden p-3 rounded-xl text-xs font-semibold break-words"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
+          <button id="btn-cancel-modal" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer transition">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white cursor-pointer transition">
+            Save & Sync
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PIN LOCK MODAL FOR SETTINGS ACCESS                                    -->
+  <!-- ===================================================================== -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-xs w-full p-6 shadow-2xl text-white">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold tracking-tight">Settings Locked</h3>
+          <p class="text-xs text-slate-400">Enter 4-digit PIN to continue</p>
+        </div>
+        <button id="btn-close-pin-modal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- PIN Dots -->
+      <div id="pin-dots" class="flex items-center justify-center gap-4 my-5">
+        <span class="w-4 h-4 rounded-full border-2 border-slate-600 bg-transparent transition-all"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-slate-600 bg-transparent transition-all"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-slate-600 bg-transparent transition-all"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-slate-600 bg-transparent transition-all"></span>
+      </div>
+
+      <p id="pin-error" class="hidden text-center text-xs font-bold text-rose-400 mb-3">Incorrect PIN. Try again.</p>
+
+      <!-- Touch Keypad -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button type="button" data-pin-key="1" class="pin-key py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-lg font-bold font-mono-num cursor-pointer transition">1</button>
+        <button type="button" data-pin-key="2" class="pin-key py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-lg font-bold font-mono-num cursor-pointer transition">2</button>
+        <button type="button" data-pin-key="3" class="pin-key py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-lg font-bold font-mono-num cursor-pointer transition">3</button>
+        <button type="button" data-pin-key="4" class="pin-key py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-lg font-bold font-mono-num cursor-pointer transition">4</button>
+        <button type="button" data-pin-key="5" class="pin-key py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-lg font-bold font-mono-num cursor-pointer transition">5</button>
+        <button type="button" data-pin-key="6" class="pin-key py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-lg font-bold font-mono-num cursor-pointer transition">6</button>
+        <button type="button" data-pin-key="7" class="pin-key py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-lg font-bold font-mono-num cursor-pointer transition">7</button>
+        <button type="button" data-pin-key="8" class="pin-key py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-lg font-bold font-mono-num cursor-pointer transition">8</button>
+        <button type="button" data-pin-key="9" class="pin-key py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-lg font-bold font-mono-num cursor-pointer transition">9</button>
+        <button type="button" id="btn-pin-clear" class="py-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-400 cursor-pointer transition">Clear</button>
+        <button type="button" data-pin-key="0" class="pin-key py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-lg font-bold font-mono-num cursor-pointer transition">0</button>
+        <button type="button" id="btn-pin-back" class="py-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-400 cursor-pointer transition">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- EASTER EGG VIDEO MODAL                                                -->
+  <!-- ===================================================================== -->
+  <div id="easter-egg-modal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="relative w-full max-w-4xl rounded-3xl overflow-hidden border border-slate-700/80 bg-black shadow-2xl">
+      <button id="btn-close-easter-egg" type="button" title="Close"
+        class="absolute top-3 right-3 z-10 p-2 rounded-full bg-black/70 hover:bg-black text-white border border-white/20 cursor-pointer transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      <video id="easter-egg-video" class="w-full max-h-[82vh] bg-black" controls playsinline preload="metadata"></video>
+      <iframe id="easter-egg-iframe" class="hidden w-full aspect-video max-h-[82vh] bg-black border-0"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LIVE CALENDAR & FREE/BUSY DISPLAY ENGINE                              -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'admin_conf_room_sign_v2';
+      const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyZ6cN9ZsO5RmPMSeL_D_vsj2lEAhAV8hxsEZhu0j1xihAN-lSOUrJawgfUCijCuZuX/exec';
+      const DEFAULT_LIVE_ICS_URL = 'https://calendar.google.com/calendar/ical/chs.net_1883lpgoo74jaithiq4dq2op5krqm6ga6gsj0dhm6gqjid1i%40resource.calendar.google.com/public/basic.ics';
+      const SOON_THRESHOLD_MINUTES = 15;
+      const TIMELINE_START_HOUR = 7;  // 7A
+      const TIMELINE_END_HOUR = 19;   // 7P
+      const SYNC_INTERVAL_MS = 60000;
+
+      const el = (id) => document.getElementById(id);
+
+      const params = new URLSearchParams(window.location.search);
+      const DEFAULT_ROOMS = [
+        { name: 'Administrative Conference Room', icsUrl: DEFAULT_LIVE_ICS_URL },
+        { name: 'Tower Classroom A', icsUrl: '' },
+        { name: 'Tower Classroom B', icsUrl: '' },
+        { name: 'Classroom 1/OB', icsUrl: '' },
+        { name: 'Tower Conference Room', icsUrl: '' },
+        { name: 'Atrium Classroom', icsUrl: '' }
+      ];
+
+      const state = {
+        activeRoomIndex: 0,
+        rooms: DEFAULT_ROOMS.map((r) => ({ ...r })),
+        roomName: params.get('room') || 'Administrative Conference Room',
+        appsScriptUrl: params.get('script') || DEFAULT_APPS_SCRIPT_URL,
+        icsUrl: DEFAULT_LIVE_ICS_URL,
+        settingsPin: '1234',
+        easterEggUrl: 'https://www.youtube.com/shorts/dvn5tNY3h6w',
+        events: [],
+        lastSyncSource: 'none',
+        lastError: '',
+        previewMode: 'live', // 'live' | 'busy' | 'soon' | 'b2b'
+        previewDateOverride: null,
+        previewTimeOverride: null
+      };
+
+      // =====================================================================
+      // 1. SETTINGS PERSISTENCE
+      // =====================================================================
+      function syncRoomSelectOptions() {
+        const sel = el('input-room-select');
+        if (!sel) return;
+        sel.innerHTML = state.rooms
+          .map((r, i) => `<option value="${i}">${i + 1}. ${r.name || `Room ${i + 1}`}</option>`)
+          .join('');
+        sel.value = String(state.activeRoomIndex);
+      }
+
+      function applyActiveRoomToState(index) {
+        const idx = Math.max(0, Math.min(state.rooms.length - 1, Number(index) || 0));
+        state.activeRoomIndex = idx;
+        const room = state.rooms[idx];
+        state.roomName = room.name || `Room ${idx + 1}`;
+        state.icsUrl = room.icsUrl || '';
+      }
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const saved = JSON.parse(raw);
+            if (Array.isArray(saved.rooms) && saved.rooms.length >= DEFAULT_ROOMS.length) {
+              state.rooms = DEFAULT_ROOMS.map((def, i) => {
+                const r = saved.rooms[i];
+                return {
+                  name: (r && typeof r.name === 'string' && r.name.trim()) ? r.name.trim() : def.name,
+                  icsUrl: (r && typeof r.icsUrl === 'string') ? r.icsUrl.trim() : def.icsUrl
+                };
+              });
+            } else if (Array.isArray(saved.rooms) && saved.rooms.length > 0) {
+              state.rooms = DEFAULT_ROOMS.map((def, i) => {
+                const r = saved.rooms[i];
+                return {
+                  name: (r && typeof r.name === 'string' && r.name.trim()) ? r.name.trim() : def.name,
+                  icsUrl: (r && typeof r.icsUrl === 'string') ? r.icsUrl.trim() : def.icsUrl
+                };
+              });
+            } else {
+              if (saved.roomName && typeof saved.roomName === 'string' && saved.roomName.trim()) {
+                state.rooms[0].name = saved.roomName.trim();
+              }
+              if (typeof saved.icsUrl === 'string' && saved.icsUrl.trim()) {
+                state.rooms[0].icsUrl = saved.icsUrl.trim();
+              }
+            }
+            if (typeof saved.activeRoomIndex === 'number' && saved.activeRoomIndex >= 0 && saved.activeRoomIndex < state.rooms.length) {
+              state.activeRoomIndex = saved.activeRoomIndex;
+            }
+            if (typeof saved.appsScriptUrl === 'string' && saved.appsScriptUrl.trim()) {
+              state.appsScriptUrl = saved.appsScriptUrl.trim();
+            }
+            if (saved.settingsPin && /^\d{4}$/.test(String(saved.settingsPin))) {
+              state.settingsPin = String(saved.settingsPin);
+            }
+            if (typeof saved.easterEggUrl === 'string') {
+              state.easterEggUrl = saved.easterEggUrl.trim();
+            }
+          }
+        } catch (e) {
+          console.warn('Could not load saved settings:', e);
+        }
+
+        // URL override keeps each kiosk tablet locked to its room even if localStorage clears on reboot
+        const urlRoomIdx = params.get('roomIndex');
+        if (urlRoomIdx !== null && urlRoomIdx !== '') {
+          const parsed = Number(urlRoomIdx);
+          if (Number.isInteger(parsed) && parsed >= 0 && parsed < state.rooms.length) {
+            state.activeRoomIndex = parsed;
+          }
+        }
+
+        applyActiveRoomToState(state.activeRoomIndex);
+        syncRoomSelectOptions();
+
+        if (el('display-room-name')) el('display-room-name').textContent = state.roomName;
+        if (el('input-room-name')) el('input-room-name').value = state.roomName;
+        if (el('input-apps-script-url')) el('input-apps-script-url').value = state.appsScriptUrl;
+        if (el('input-ics-url')) el('input-ics-url').value = state.icsUrl;
+        if (el('input-settings-pin')) el('input-settings-pin').value = state.settingsPin;
+        if (el('input-easter-egg-url')) el('input-easter-egg-url').value = state.easterEggUrl;
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            activeRoomIndex: state.activeRoomIndex,
+            rooms: state.rooms,
+            roomName: state.roomName,
+            appsScriptUrl: state.appsScriptUrl,
+            icsUrl: state.icsUrl,
+            settingsPin: state.settingsPin,
+            easterEggUrl: state.easterEggUrl
+          }));
+        } catch (e) {
+          console.warn('Could not save settings:', e);
+        }
+      }
+
+      // =====================================================================
+      // 2. TIME & FORMATTING HELPERS
+      // =====================================================================
+      function getEffectiveNow() {
+        const now = new Date();
+        if (state.previewDateOverride) {
+          const [y, m, d] = state.previewDateOverride.split('-').map(Number);
+          if (y && m && d) now.setFullYear(y, m - 1, d);
+        }
+        if (state.previewTimeOverride) {
+          const [hh, mm] = state.previewTimeOverride.split(':').map(Number);
+          if (!Number.isNaN(hh) && !Number.isNaN(mm)) now.setHours(hh, mm, 0, 0);
+        }
+        return now;
+      }
+
+      function formatTimeShort(date) {
+        if (!(date instanceof Date) || Number.isNaN(date.getTime())) return '--';
+        let h = date.getHours();
+        const m = date.getMinutes();
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return `${h}:${String(m).padStart(2, '0')} ${ampm}`;
+      }
+
+      function formatDurationCompact(mins) {
+        const total = Math.max(1, Math.round(mins));
+        const h = Math.floor(total / 60);
+        const m = total % 60;
+        if (h === 0) return `${m}m`;
+        if (m === 0) return `${h}h`;
+        return `${h}h ${m}m`;
+      }
+
+      function formatDurationUpper(mins) {
+        const total = Math.max(1, Math.round(mins));
+        const h = Math.floor(total / 60);
+        const m = total % 60;
+        if (h === 0) return `${m}M`;
+        if (m === 0) return `${h}H`;
+        return `${h}H ${m}M`;
+      }
+
+      // =====================================================================
+      // 3. ICS PARSING & JSON-FIRST APPS SCRIPT FETCHER
+      // =====================================================================
+      function parseIcsDate(val) {
+        if (!val) return null;
+        const clean = val.trim();
+        if (/^\d{8}$/.test(clean)) {
+          return new Date(Number(clean.slice(0, 4)), Number(clean.slice(4, 6)) - 1, Number(clean.slice(6, 8)), 0, 0, 0);
+        }
+        const m = clean.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z)?$/);
+        if (m) {
+          const [, y, mo, d, hh, mm, ss, z] = m;
+          return z
+            ? new Date(Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(hh), Number(mm), Number(ss)))
+            : new Date(Number(y), Number(mo) - 1, Number(d), Number(hh), Number(mm), Number(ss));
+        }
+        const parsed = new Date(clean);
+        return Number.isNaN(parsed.getTime()) ? null : parsed;
+      }
+
+      function parseIcsFeed(icsText) {
+        if (!icsText || typeof icsText !== 'string') return [];
+        const unfolded = icsText.replace(/\r?\n[ \t]/g, '');
+        const lines = unfolded.split(/\r?\n/);
+        const events = [];
+        let current = null;
+
+        for (const line of lines) {
+          if (line === 'BEGIN:VEVENT') {
+            current = { start: null, end: null };
+            continue;
+          }
+          if (line === 'END:VEVENT') {
+            if (current && current.start && current.end && current.end > current.start) {
+              events.push(current);
+            }
+            current = null;
+            continue;
+          }
+          if (!current) continue;
+          if (line.startsWith('DTSTART')) {
+            const idx = line.indexOf(':');
+            if (idx > -1) current.start = parseIcsDate(line.slice(idx + 1));
+          } else if (line.startsWith('DTEND')) {
+            const idx = line.indexOf(':');
+            if (idx > -1) current.end = parseIcsDate(line.slice(idx + 1));
+          }
+        }
+        return events;
+      }
+
+      function parseAnyTimestamp(raw) {
+        if (!raw) return null;
+        if (raw instanceof Date) return Number.isNaN(raw.getTime()) ? null : raw;
+        if (typeof raw === 'object' && raw.dateTime) return parseAnyTimestamp(raw.dateTime);
+        if (typeof raw === 'object' && raw.date) return parseIcsDate(String(raw.date).replace(/-/g, ''));
+        if (typeof raw === 'number') return new Date(raw < 1e12 ? raw * 1000 : raw);
+        return parseIcsDate(String(raw));
+      }
+
+      function normalizeEvents(list) {
+        if (!Array.isArray(list)) return [];
+        const out = [];
+        for (const ev of list) {
+          if (!ev) continue;
+          const start = parseAnyTimestamp(ev.start ?? ev.startIso ?? ev.startTime ?? ev.startDate ?? ev.begin ?? ev.dtstart);
+          const end = parseAnyTimestamp(ev.end ?? ev.endIso ?? ev.endTime ?? ev.endDate ?? ev.finish ?? ev.dtend);
+          if (!start || !end || end <= start) continue;
+          out.push({ start, end });
+        }
+        return out.sort((a, b) => a.start - b.start);
+      }
+
+      async function fetchAppsScriptFeed(url) {
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rawText = await res.text();
+        let events = [];
+
+        // Parse JSON FIRST so data.icsText is unescaped properly
+        try {
+          const data = JSON.parse(rawText);
+          if (typeof data.icsText === 'string' && data.icsText.includes('BEGIN:VCALENDAR')) {
+            events = normalizeEvents(parseIcsFeed(data.icsText));
+          } else if (typeof data.ics === 'string' && data.ics.includes('BEGIN:VCALENDAR')) {
+            events = normalizeEvents(parseIcsFeed(data.ics));
+          } else if (typeof data.raw === 'string' && data.raw.includes('BEGIN:VCALENDAR')) {
+            events = normalizeEvents(parseIcsFeed(data.raw));
+          } else if (Array.isArray(data.events)) {
+            events = normalizeEvents(data.events);
+          } else if (Array.isArray(data)) {
+            events = normalizeEvents(data);
+          }
+        } catch (_) {
+          if (rawText && rawText.includes('BEGIN:VCALENDAR')) {
+            events = normalizeEvents(parseIcsFeed(rawText));
+          }
+        }
+        return { events, rawText };
+      }
+
+      async function fetchIcsWithFallback(url) {
+        const candidates = [
+          url,
+          `https://corsproxy.io/?${encodeURIComponent(url)}`,
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`
+        ];
+        for (const target of candidates) {
+          try {
+            const res = await fetch(target);
+            if (!res.ok) continue;
+            const text = await res.text();
+            if (text && text.includes('BEGIN:VCALENDAR')) {
+              return normalizeEvents(parseIcsFeed(text));
+            }
+          } catch (_) {}
+        }
+        throw new Error('Could not fetch fallback ICS URL.');
+      }
+
+      async function syncCalendarFeed() {
+        const syncEl = el('sync-status');
+        if (!state.appsScriptUrl && !state.icsUrl) {
+          state.lastSyncSource = 'unconfigured';
+          state.events = [];
+          if (syncEl) syncEl.textContent = 'Connect feed in Settings (PIN: 1234)';
+          render();
+          return;
+        }
+        // Only Room 1 uses the shared Apps Script URL; Rooms 2-6 use their own ICS URL exclusively
+        const useAppsScript = state.appsScriptUrl && state.activeRoomIndex === 0;
+        if (useAppsScript) {
+          try {
+            const { events } = await fetchAppsScriptFeed(state.appsScriptUrl);
+            state.events = events;
+            state.lastSyncSource = 'Apps Script Live';
+            state.lastError = '';
+            render();
+            return;
+          } catch (err) {
+            state.lastError = err.message || String(err);
+          }
+        }
+        if (state.icsUrl) {
+          try {
+            state.events = await fetchIcsWithFallback(state.icsUrl);
+            state.lastSyncSource = 'ICS Live';
+            state.lastError = '';
+            render();
+            return;
+          } catch (err) {
+            state.lastError = err.message || String(err);
+          }
+        } else {
+          state.events = [];
+          state.lastSyncSource = 'unconfigured';
+          state.lastError = '';
+          if (syncEl) syncEl.textContent = 'No ICS URL set for this room';
+          render();
+          return;
+        }
+        if (syncEl) syncEl.textContent = `Sync error (keeping cached): ${state.lastError}`;
+        render();
+      }
+
+      // =====================================================================
+      // 4. BUILD TODAY'S BUSY & FREE/BUSY TIMELINE SEGMENTS
+      // =====================================================================
+      function getTodayBusyBlocks(now) {
+        if (state.previewMode === 'busy') {
+          return [{
+            start: new Date(now.getTime() - 18 * 60000),
+            end: new Date(now.getTime() + 42 * 60000)
+          }];
+        }
+        if (state.previewMode === 'soon') {
+          return [{
+            start: new Date(now.getTime() + 8 * 60000),
+            end: new Date(now.getTime() + 68 * 60000)
+          }];
+        }
+        if (state.previewMode === 'b2b') {
+          return [
+            { start: new Date(now.getTime() - 35 * 60000), end: new Date(now.getTime() + 10 * 60000) },
+            { start: new Date(now.getTime() + 10 * 60000), end: new Date(now.getTime() + 70 * 60000) }
+          ];
+        }
+
+        const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), TIMELINE_START_HOUR, 0, 0);
+        const dayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), TIMELINE_END_HOUR, 0, 0);
+
+        const clipped = state.events
+          .filter((ev) => ev.end > dayStart && ev.start < dayEnd)
+          .map((ev) => ({
+            start: ev.start < dayStart ? dayStart : ev.start,
+            end: ev.end > dayEnd ? dayEnd : ev.end
+          }))
+          .sort((a, b) => a.start - b.start);
+
+        // Keep back-to-back blocks distinct so upcoming Soon block can highlight amber!
+        return clipped;
+      }
+
+      function buildScheduleSegments(now, busyBlocks) {
+        const winStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), TIMELINE_START_HOUR, 0, 0);
+        const winEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), TIMELINE_END_HOUR, 0, 0);
+        const segments = [];
+        let cursor = winStart;
+
+        for (const b of busyBlocks) {
+          if (b.start > cursor) {
+            segments.push({ type: 'open', start: cursor, end: b.start });
+          }
+          const minsUntil = (b.start.getTime() - now.getTime()) / 60000;
+          const isSoon = minsUntil > 0 && minsUntil <= SOON_THRESHOLD_MINUTES;
+          segments.push({ type: isSoon ? 'soon' : 'busy', start: b.start, end: b.end });
+          if (b.end > cursor) cursor = b.end;
+        }
+        if (cursor < winEnd) {
+          segments.push({ type: 'open', start: cursor, end: winEnd });
+        }
+        return segments;
+      }
+
+      // =====================================================================
+      // 5. RENDER ENGINE
+      // =====================================================================
+      function renderTimeline(now, busyBlocks) {
+        const gridEl = el('timeline-grid');
+        const blocksEl = el('timeline-blocks');
+        const nowLineEl = el('timeline-now-line');
+        const labelsEl = el('timeline-labels');
+
+        const winStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), TIMELINE_START_HOUR, 0, 0).getTime();
+        const winEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), TIMELINE_END_HOUR, 0, 0).getTime();
+        const totalHours = TIMELINE_END_HOUR - TIMELINE_START_HOUR;
+        const span = winEnd - winStart;
+
+        // Vertical hourly divider lines
+        if (gridEl) {
+          let html = '';
+          for (let i = 1; i < totalHours; i++) {
+            const left = (i / totalHours) * 100;
+            html += `<div class="absolute top-0 bottom-0 w-px bg-black/20" style="left:${left}%"></div>`;
+          }
+          gridEl.innerHTML = html;
+        }
+
+        // Labels every 2 hours starting at 7A
+        if (labelsEl) {
+          const labels = [];
+          for (let h = TIMELINE_START_HOUR; h <= TIMELINE_END_HOUR; h += 2) {
+            const suffix = h >= 12 ? 'P' : 'A';
+            const displayH = h > 12 ? h - 12 : h;
+            labels.push(`<span>${displayH}${suffix}</span>`);
+          }
+          labelsEl.innerHTML = labels.join('');
+        }
+
+        // Overlay Busy & Soon blocks
+        if (blocksEl) {
+          blocksEl.innerHTML = '';
+          for (const b of busyBlocks) {
+            const s = Math.max(winStart, b.start.getTime());
+            const e = Math.min(winEnd, b.end.getTime());
+            if (e <= s) continue;
+            const leftPct = ((s - winStart) / span) * 100;
+            const widthPct = Math.max(1.2, ((e - s) / span) * 100);
+            const minsUntil = (b.start.getTime() - now.getTime()) / 60000;
+            const isSoon = minsUntil > 0 && minsUntil <= SOON_THRESHOLD_MINUTES;
+
+            const block = document.createElement('div');
+            block.className = isSoon
+              ? 'absolute top-0 bottom-0 bg-amber-400 border-x border-amber-200/80 z-10'
+              : 'absolute top-0 bottom-0 bg-rose-500 border-x border-rose-300/60';
+            block.style.left = `${leftPct}%`;
+            block.style.width = `${widthPct}%`;
+            blocksEl.appendChild(block);
+          }
+        }
+
+        // White vertical "Now" needle
+        if (nowLineEl) {
+          const nowMs = now.getTime();
+          if (nowMs >= winStart && nowMs <= winEnd) {
+            nowLineEl.style.left = `${((nowMs - winStart) / span) * 100}%`;
+            nowLineEl.classList.remove('hidden');
+          } else {
+            nowLineEl.classList.add('hidden');
+          }
+        }
+      }
+
+      function renderScheduleList(now, segments) {
+        const listEl = el('schedule-list');
+        if (!listEl) return;
+
+        // Sort: current (NOW) first, upcoming next, past events at the bottom
+        const nowMs = now.getTime();
+        const currentSegs = [];
+        const upcomingSegs = [];
+        const pastSegs = [];
+
+        for (const seg of segments) {
+          if (seg.start.getTime() <= nowMs && seg.end.getTime() > nowMs) {
+            currentSegs.push(seg);
+          } else if (seg.start.getTime() > nowMs) {
+            upcomingSegs.push(seg);
+          } else {
+            pastSegs.push(seg);
+          }
+        }
+
+        const orderedSegments = [...currentSegs, ...upcomingSegs, ...pastSegs];
+
+        listEl.innerHTML = orderedSegments.map((seg) => {
+          const isNow = seg.start <= now && seg.end > now;
+          const isPast = seg.end.getTime() <= nowMs;
+          const mins = (seg.end.getTime() - seg.start.getTime()) / 60000;
+
+          let cardClass = 'bg-slate-900/45 border-slate-800/85';
+          let badgeClass = 'bg-emerald-950/90 text-emerald-400 border-emerald-500/40';
+          let badgeText = 'OPEN';
+
+          if (seg.type === 'busy') {
+            cardClass = isNow
+              ? 'bg-rose-950/55 border-rose-500/80 shadow-[0_0_18px_-8px_rgba(244,63,94,0.6)]'
+              : 'bg-rose-950/30 border-rose-900/70';
+            badgeClass = 'bg-rose-950/90 text-rose-400 border-rose-500/45';
+            badgeText = 'BUSY';
+          } else if (seg.type === 'soon') {
+            cardClass = 'bg-amber-950/45 border-amber-400/80 shadow-[0_0_18px_-8px_rgba(251,191,36,0.55)]';
+            badgeClass = 'bg-amber-950/90 text-amber-300 border-amber-400/50';
+            badgeText = 'SOON';
+          } else if (isNow) {
+            cardClass = 'bg-emerald-950/35 border-emerald-500/75 shadow-[0_0_18px_-8px_rgba(16,185,129,0.5)]';
+          }
+
+          if (isPast) {
+            cardClass += ' opacity-50';
+          }
+
+          return `
+            <div class="rounded-2xl border px-4 py-3.5 flex items-center justify-between gap-3 transition-all ${cardClass}">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold tracking-wider shrink-0 ${badgeClass}">
+                  ${badgeText}
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm sm:text-base font-bold font-mono-num text-white truncate">
+                    ${formatTimeShort(seg.start)} – ${formatTimeShort(seg.end)}
+                  </div>
+                  <div class="text-xs font-medium text-slate-400 mt-0.5">
+                    ${formatDurationCompact(mins)}
+                  </div>
+                </div>
+              </div>
+              ${isNow ? `<span class="px-2.5 py-0.5 rounded-full border border-white/25 bg-black/30 text-[10px] font-extrabold uppercase tracking-wider text-white shrink-0">NOW</span>` : (isPast ? `<span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 shrink-0">PAST</span>` : '')}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function render() {
+        const now = getEffectiveNow();
+        const busyBlocks = getTodayBusyBlocks(now);
+        const segments = buildScheduleSegments(now, busyBlocks);
+
+        // Date & Clock
+        if (el('display-date')) {
+          el('display-date').textContent = now.toLocaleDateString(undefined, {
+            weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+          });
+        }
+        if (el('display-clock')) el('display-clock').textContent = formatTimeShort(now);
+        if (el('display-room-name')) el('display-room-name').textContent = state.roomName;
+
+        // Current & next busy block
+        const currentBusy = busyBlocks.find((b) => b.start <= now && b.end > now) || null;
+        const nextBusy = busyBlocks.find((b) => b.start > now) || null;
+        const minsUntilNext = nextBusy ? (nextBusy.start.getTime() - now.getTime()) / 60000 : Infinity;
+        const isSoon = !currentBusy && nextBusy && minsUntilNext <= SOON_THRESHOLD_MINUTES;
+
+        const edgeStrip = el('left-edge-strip');
+        const leftPane = el('left-pane');
+        const card = el('status-card');
+        const badgeDot = el('status-badge-dot');
+        const badgeText = el('status-badge-text');
+        const headline = el('status-headline');
+        const subline = el('status-subline');
+        const progLeft = el('progress-left-label');
+        const progRight = el('progress-right-label');
+        const progBar = el('status-progress-bar');
+
+        if (currentBusy) {
+          // BUSY (Red) — stays red even during back-to-back meetings
+          const minsLeft = Math.max(1, (currentBusy.end.getTime() - now.getTime()) / 60000);
+          const totalMins = Math.max(1, (currentBusy.end.getTime() - currentBusy.start.getTime()) / 60000);
+          const pct = Math.min(100, Math.max(4, ((totalMins - minsLeft) / totalMins) * 100));
+
+          edgeStrip.className = 'h-auto w-3 sm:w-4 shrink-0 bg-rose-500 transition-colors duration-500 shadow-[0_0_24px_rgba(244,63,94,0.6)]';
+          leftPane.className = 'col-span-6 p-4 sm:p-6 lg:p-8 flex flex-col gap-3 sm:gap-4 min-h-0 h-full overflow-hidden transition-colors duration-500 bg-gradient-to-br from-[#23060f] via-[#17050c] to-[#050b18]';
+          card.className = 'flex-1 min-h-0 overflow-hidden rounded-[20px] p-4 sm:p-6 lg:p-7 flex flex-col justify-between glow-busy transition-all duration-500';
+          badgeDot.className = 'w-3.5 h-3.5 rounded-full bg-rose-400 animate-pulse-soft';
+          badgeText.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-[0.14em] text-rose-300';
+          badgeText.textContent = 'Occupied';
+          headline.textContent = 'BUSY';
+          subline.textContent = `Until ${formatTimeShort(currentBusy.end)}`;
+          progLeft.textContent = `${formatDurationUpper(minsLeft)} LEFT`;
+          progRight.className = 'text-rose-300';
+          progRight.textContent = 'BUSY';
+          progBar.className = 'h-full rounded-full bg-rose-400 transition-all duration-500';
+          progBar.style.width = `${pct}%`;
+        } else if (isSoon) {
+          // SOON (Amber)
+          const minsToStart = Math.max(1, minsUntilNext);
+          const pct = Math.min(100, Math.max(8, ((SOON_THRESHOLD_MINUTES - minsToStart) / SOON_THRESHOLD_MINUTES) * 100));
+
+          edgeStrip.className = 'h-auto w-3 sm:w-4 shrink-0 bg-amber-400 transition-colors duration-500 shadow-[0_0_24px_rgba(251,191,36,0.55)]';
+          leftPane.className = 'col-span-6 p-4 sm:p-6 lg:p-8 flex flex-col gap-3 sm:gap-4 min-h-0 h-full overflow-hidden transition-colors duration-500 bg-gradient-to-br from-[#241604] via-[#170f05] to-[#050b18]';
+          card.className = 'flex-1 min-h-0 overflow-hidden rounded-[20px] p-4 sm:p-6 lg:p-7 flex flex-col justify-between glow-soon transition-all duration-500';
+          badgeDot.className = 'w-3.5 h-3.5 rounded-full bg-amber-400 animate-pulse-soft';
+          badgeText.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-[0.14em] text-amber-300';
+          badgeText.textContent = 'Starting';
+          headline.textContent = 'SOON';
+          subline.textContent = `Reserved at ${formatTimeShort(nextBusy.start)}`;
+          progLeft.textContent = `IN ${formatDurationUpper(minsToStart)}`;
+          progRight.className = 'text-amber-300';
+          progRight.textContent = 'SOON';
+          progBar.className = 'h-full rounded-full bg-amber-400 transition-all duration-500';
+          progBar.style.width = `${pct}%`;
+        } else {
+          // OPEN (Green)
+          edgeStrip.className = 'h-auto w-3 sm:w-4 shrink-0 bg-emerald-500 transition-colors duration-500 shadow-[0_0_24px_rgba(16,185,129,0.55)]';
+          leftPane.className = 'col-span-6 p-4 sm:p-6 lg:p-8 flex flex-col gap-3 sm:gap-4 min-h-0 h-full overflow-hidden transition-colors duration-500 bg-gradient-to-br from-[#031914] via-[#041416] to-[#050b18]';
+          card.className = 'flex-1 min-h-0 overflow-hidden rounded-[20px] p-4 sm:p-6 lg:p-7 flex flex-col justify-between glow-open transition-all duration-500';
+          badgeDot.className = 'w-3.5 h-3.5 rounded-full bg-emerald-400';
+          badgeText.className = 'text-xs sm:text-sm font-extrabold uppercase tracking-[0.14em] text-emerald-300';
+          badgeText.textContent = 'Available Now';
+          headline.textContent = 'OPEN';
+          subline.textContent = nextBusy ? `Open until ${formatTimeShort(nextBusy.start)}` : 'No more meetings today';
+          progLeft.textContent = nextBusy ? `${formatDurationUpper(minsUntilNext)} FREE` : 'REST OF DAY';
+          progRight.className = 'text-emerald-300';
+          progRight.textContent = 'OPEN';
+          progBar.className = 'h-full rounded-full bg-emerald-400 transition-all duration-500';
+          progBar.style.width = nextBusy ? `${Math.min(100, Math.max(10, (minsUntilNext / 180) * 100))}%` : '100%';
+        }
+
+        // Preview exit button visibility
+        const exitBtn = el('btn-preview-live');
+        if (exitBtn) {
+          exitBtn.classList.toggle('hidden', state.previewMode === 'live');
+        }
+
+        // Sync footer
+        const syncEl = el('sync-status');
+        if (syncEl && !state.lastError && state.lastSyncSource !== 'unconfigured') {
+          syncEl.textContent = state.previewMode !== 'live'
+            ? `Preview Mode: ${state.previewMode.toUpperCase()}`
+            : `${state.lastSyncSource} • ${state.events.length} events`;
+        }
+
+        renderTimeline(now, busyBlocks);
+        renderScheduleList(now, segments);
+      }
+
+      // =====================================================================
+      // 6. SETTINGS MODAL & PIN LOCK
+      // =====================================================================
+      const openModal = () => {
+        el('settings-modal')?.classList.remove('hidden');
+        el('modal-feedback')?.classList.add('hidden');
+      };
+      const closeModal = () => el('settings-modal')?.classList.add('hidden');
+
+      let enteredPin = '';
+      const renderPinDots = () => {
+        const dots = el('pin-dots')?.querySelectorAll('span');
+        if (!dots) return;
+        dots.forEach((dot, idx) => {
+          dot.className = idx < enteredPin.length
+            ? 'w-4 h-4 rounded-full border-2 border-indigo-400 bg-indigo-400 scale-110 transition-all'
+            : 'w-4 h-4 rounded-full border-2 border-slate-600 bg-transparent transition-all';
+        });
+      };
+
+      const openPinModal = () => {
+        enteredPin = '';
+        renderPinDots();
+        el('pin-error')?.classList.add('hidden');
+        el('pin-modal')?.classList.remove('hidden');
+      };
+      const closePinModal = () => {
+        el('pin-modal')?.classList.add('hidden');
+        enteredPin = '';
+        renderPinDots();
+      };
+
+      const handlePinDigit = (digit) => {
+        if (enteredPin.length >= 4) return;
+        enteredPin += digit;
+        renderPinDots();
+        el('pin-error')?.classList.add('hidden');
+        if (enteredPin.length === 4) {
+          if (enteredPin === state.settingsPin) {
+            closePinModal();
+            openModal();
+          } else {
+            el('pin-error')?.classList.remove('hidden');
+            setTimeout(() => { enteredPin = ''; renderPinDots(); }, 350);
+          }
+        }
+      };
+
+      document.querySelectorAll('.pin-key').forEach((btn) => {
+        btn.addEventListener('click', () => handlePinDigit(btn.dataset.pinKey));
+      });
+      el('btn-pin-clear')?.addEventListener('click', () => { enteredPin = ''; renderPinDots(); });
+      el('btn-pin-back')?.addEventListener('click', () => { enteredPin = enteredPin.slice(0, -1); renderPinDots(); });
+      el('btn-close-pin-modal')?.addEventListener('click', closePinModal);
+      el('pin-modal')?.addEventListener('click', (e) => { if (e.target === el('pin-modal')) closePinModal(); });
+
+      el('btn-open-settings')?.addEventListener('click', openPinModal);
+      el('btn-close-modal')?.addEventListener('click', closeModal);
+      el('btn-cancel-modal')?.addEventListener('click', closeModal);
+      el('settings-modal')?.addEventListener('click', (e) => { if (e.target === el('settings-modal')) closeModal(); });
+
+      // Keep track of which room is currently being edited in the modal
+      let editingRoomIndex = 0;
+      const populateRoomFields = (idx) => {
+        const safeIdx = Math.max(0, Math.min(state.rooms.length - 1, Number(idx) || 0));
+        editingRoomIndex = safeIdx;
+        if (el('input-room-select')) el('input-room-select').value = String(safeIdx);
+        if (el('input-room-name')) el('input-room-name').value = state.rooms[safeIdx].name || '';
+        if (el('input-ics-url')) el('input-ics-url').value = state.rooms[safeIdx].icsUrl || '';
+      };
+
+      el('btn-open-settings')?.addEventListener('click', () => {
+        syncRoomSelectOptions();
+        populateRoomFields(state.activeRoomIndex);
+      });
+
+      el('input-room-select')?.addEventListener('change', (e) => {
+        // Save any unsaved edits to the previously selected room before switching
+        const prevName = (el('input-room-name')?.value || '').trim();
+        const prevIcs = (el('input-ics-url')?.value || '').trim();
+        if (state.rooms[editingRoomIndex]) {
+          state.rooms[editingRoomIndex].name = prevName || state.rooms[editingRoomIndex].name;
+          state.rooms[editingRoomIndex].icsUrl = prevIcs;
+        }
+        const nextIdx = Number(e.target.value) || 0;
+        syncRoomSelectOptions();
+        populateRoomFields(nextIdx);
+      });
+
+      el('btn-test-feed')?.addEventListener('click', async () => {
+        const url = (el('input-apps-script-url')?.value || '').trim();
+        const fb = el('modal-feedback');
+        if (!fb) return;
+        fb.classList.remove('hidden');
+        if (!url) {
+          fb.className = 'p-3 rounded-xl text-xs font-semibold bg-amber-950/80 text-amber-200 border border-amber-700';
+          fb.textContent = 'Enter a Google Apps Script Web App URL first.';
+          return;
+        }
+        fb.className = 'p-3 rounded-xl text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700';
+        fb.textContent = 'Testing connection...';
+        try {
+          const { events, rawText } = await fetchAppsScriptFeed(url);
+          if (events.length > 0) {
+            fb.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-950/80 text-emerald-200 border border-emerald-700';
+            fb.textContent = `Success! Loaded ${events.length} events from Apps Script.`;
+          } else {
+            fb.className = 'p-3 rounded-xl text-xs font-semibold bg-rose-950/80 text-rose-200 border border-rose-700 break-all';
+            fb.textContent = `Loaded 0 events. Raw start: ${rawText.slice(0, 160)}`;
+          }
+        } catch (err) {
+          fb.className = 'p-3 rounded-xl text-xs font-semibold bg-rose-950/80 text-rose-200 border border-rose-700';
+          fb.textContent = `Test failed: ${err.message || err}`;
+        }
+      });
+
+      el('settings-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const selIdx = Number(el('input-room-select')?.value ?? editingRoomIndex) || 0;
+        const rVal = (el('input-room-name')?.value || '').trim();
+        const sVal = (el('input-apps-script-url')?.value || '').trim();
+        const iVal = (el('input-ics-url')?.value || '').trim();
+        const dVal = (el('input-preview-date')?.value || '').trim();
+        const tVal = (el('input-preview-time')?.value || '').trim();
+        const pVal = (el('input-settings-pin')?.value || '').trim();
+        const eVal = (el('input-easter-egg-url')?.value || '').trim();
+
+        state.rooms[selIdx] = {
+          name: rVal || `Room ${selIdx + 1}`,
+          icsUrl: iVal
+        };
+        const switchedRoom = selIdx !== state.activeRoomIndex;
+        applyActiveRoomToState(selIdx);
+        syncRoomSelectOptions();
+
+        state.appsScriptUrl = sVal;
+        if (/^\d{4}$/.test(pVal)) state.settingsPin = pVal;
+        state.easterEggUrl = eVal;
+        state.previewDateOverride = dVal || null;
+        state.previewTimeOverride = tVal || null;
+
+        if (switchedRoom) {
+          state.events = [];
+          state.lastError = '';
+        }
+
+        saveSettings();
+        closeModal();
+        syncCalendarFeed();
+      });
+
+      // =====================================================================
+      // 7. EASTER EGG VIDEO (5 quick taps on the room title)
+      // =====================================================================
+      let eggTapCount = 0;
+      let eggTapTimer = null;
+
+      const getYouTubeEmbedUrl = (url) => {
+        try {
+          const parsed = new URL(url);
+          const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+          let videoId = '';
+
+          if (host === 'youtu.be') {
+            videoId = parsed.pathname.slice(1).split('/')[0];
+          } else if (host === 'youtube.com' || host === 'm.youtube.com') {
+            if (parsed.pathname === '/watch') {
+              videoId = parsed.searchParams.get('v') || '';
+            } else if (parsed.pathname.startsWith('/shorts/')) {
+              videoId = parsed.pathname.split('/')[2] || '';
+            } else if (parsed.pathname.startsWith('/embed/')) {
+              videoId = parsed.pathname.split('/')[2] || '';
+            }
+          }
+
+          if (videoId) {
+            return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`;
+          }
+        } catch (_) {}
+        return null;
+      };
+
+      const closeEasterEgg = () => {
+        const modal = el('easter-egg-modal');
+        const video = el('easter-egg-video');
+        const iframe = el('easter-egg-iframe');
+        if (video) {
+          video.pause();
+          video.currentTime = 0;
+          video.classList.remove('hidden');
+        }
+        if (iframe) {
+          iframe.src = '';
+          iframe.classList.add('hidden');
+        }
+        modal?.classList.add('hidden');
+      };
+
+      const openEasterEgg = () => {
+        if (!state.easterEggUrl) return;
+        const modal = el('easter-egg-modal');
+        const video = el('easter-egg-video');
+        const iframe = el('easter-egg-iframe');
+        if (!modal || !video || !iframe) return;
+
+        const ytEmbed = getYouTubeEmbedUrl(state.easterEggUrl);
+        if (ytEmbed) {
+          video.pause();
+          video.classList.add('hidden');
+          iframe.src = ytEmbed;
+          iframe.classList.remove('hidden');
+          modal.classList.remove('hidden');
+        } else {
+          iframe.src = '';
+          iframe.classList.add('hidden');
+          video.classList.remove('hidden');
+          video.src = state.easterEggUrl;
+          video.muted = false;
+          video.volume = 1.0;
+          modal.classList.remove('hidden');
+          // Play directly from the user's tap gesture; if blocked with sound, fall back to muted autoplay
+          video.play().catch(() => {
+            video.muted = true;
+            video.play().catch((err) => {
+              console.warn('Video autoplay blocked even when muted:', err);
+            });
+          });
+        }
+      };
+
+      el('display-room-name')?.addEventListener('click', () => {
+        eggTapCount += 1;
+        clearTimeout(eggTapTimer);
+        if (eggTapCount >= 5) {
+          eggTapCount = 0;
+          openEasterEgg();
+        } else {
+          eggTapTimer = setTimeout(() => { eggTapCount = 0; }, 1200);
+        }
+      });
+
+      el('btn-close-easter-egg')?.addEventListener('click', closeEasterEgg);
+      el('easter-egg-modal')?.addEventListener('click', (e) => {
+        if (e.target === el('easter-egg-modal')) closeEasterEgg();
+      });
+      el('easter-egg-video')?.addEventListener('ended', closeEasterEgg);
+
+      // Force exact mathematical 16:10 aspect ratio on every device & viewport
+      function fitTabletFrame() {
+        const frame = el('tablet-frame');
+        if (!frame) return;
+        const vv = window.visualViewport;
+        const vw = Math.min(
+          document.documentElement.clientWidth || window.innerWidth,
+          vv ? vv.width : window.innerWidth
+        );
+        const vh = Math.min(
+          document.documentElement.clientHeight || window.innerHeight,
+          vv ? vv.height : window.innerHeight
+        );
+        const pad = 0;
+        const maxW = Math.max(200, vw - pad);
+        const maxH = Math.max(125, vh - pad);
+        let w = maxW;
+        let h = w / 1.6;
+        if (h > maxH) {
+          h = maxH;
+          w = h * 1.6;
+        }
+        const wf = `${Math.floor(w)}px`;
+        const hf = `${Math.floor(h)}px`;
+        frame.style.width = wf;
+        frame.style.height = hf;
+        frame.style.maxWidth = wf;
+        frame.style.maxHeight = hf;
+        frame.style.minWidth = '0px';
+        frame.style.minHeight = '0px';
+      }
+
+      window.addEventListener('resize', fitTabletFrame);
+      window.addEventListener('orientationchange', () => setTimeout(fitTabletFrame, 150));
+      window.addEventListener('load', () => setTimeout(fitTabletFrame, 50));
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', fitTabletFrame);
+      fitTabletFrame();
+      loadSettings();
+      render();
+      syncCalendarFeed();
+      setInterval(render, 1000);
+      setInterval(syncCalendarFeed, SYNC_INTERVAL_MS);
+    })();
+  </script>
+</body>
+</html>
