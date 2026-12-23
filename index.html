@@ -669,20 +669,23 @@
         throw new Error('Could not fetch fallback ICS URL.');
       }
 
-      async function syncCalendarFeed() {
+async function syncCalendarFeed() {
         const syncEl = el('sync-status');
         if (!state.appsScriptUrl && !state.icsUrl) {
           state.lastSyncSource = 'unconfigured';
           state.events = [];
-          if (syncEl) syncEl.textContent = 'Connect feed in Settings (PIN: 1234)';
+          if (syncEl) syncEl.textContent = 'Connect feed in Settings (PIN: 4242)';
           render();
           return;
         }
-        // Only Room 1 uses the shared Apps Script URL; Rooms 2-6 use their own ICS URL exclusively
-        const useAppsScript = state.appsScriptUrl && state.activeRoomIndex === 0;
-        if (useAppsScript) {
+
+        // Route all 6 rooms through Google Apps Script when configured
+        if (state.appsScriptUrl) {
           try {
-            const { events } = await fetchAppsScriptFeed(state.appsScriptUrl);
+            const proxyUrl = state.icsUrl
+              ? `${state.appsScriptUrl}?url=${encodeURIComponent(state.icsUrl)}`
+              : state.appsScriptUrl;
+            const { events } = await fetchAppsScriptFeed(proxyUrl);
             state.events = events;
             state.lastSyncSource = 'Apps Script Live';
             state.lastError = '';
@@ -692,6 +695,8 @@
             state.lastError = err.message || String(err);
           }
         }
+
+        // Fallback if Apps Script fails or isn't set
         if (state.icsUrl) {
           try {
             state.events = await fetchIcsWithFallback(state.icsUrl);
@@ -710,6 +715,7 @@
           render();
           return;
         }
+
         if (syncEl) syncEl.textContent = `Sync error (keeping cached): ${state.lastError}`;
         render();
       }
