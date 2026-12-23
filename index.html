@@ -390,11 +390,11 @@
       const params = new URLSearchParams(window.location.search);
       const DEFAULT_ROOMS = [
         { name: 'Administrative Conference Room', icsUrl: DEFAULT_LIVE_ICS_URL },
-        { name: 'Tower Classroom A', icsUrl: '' },
-        { name: 'Tower Classroom B', icsUrl: '' },
-        { name: 'Classroom 1/OB', icsUrl: '' },
-        { name: 'Tower Conference Room', icsUrl: '' },
-        { name: 'Atrium Classroom', icsUrl: '' }
+        { name: 'Tower Classroom A', icsUrl: 'https://calendar.google.com/calendar/ical/c_1880og7uplafqga7lm48la4ad2n0u%40resource.calendar.google.com/public/basic.ics' },
+        { name: 'Tower Classroom B', icsUrl: 'https://calendar.google.com/calendar/ical/c_1889qt155r7g4jtektkepubrpqjd8%40resource.calendar.google.com/public/basic.ics' },
+        { name: 'Classroom 1/OB', icsUrl: 'https://calendar.google.com/calendar/ical/chs.net_188210unkqm2mgo5jsc7dk83pq9kg6gb64r36e1p6kqjed1m6g%40resource.calendar.google.com/public/basic.ics' },
+        { name: 'Tower Conference Room', icsUrl: 'https://calendar.google.com/calendar/ical/c_188aieh4h8tkqglfl0fi228rmpvc0%40resource.calendar.google.com/public/basic.ics' },
+        { name: 'Atrium Classroom', icsUrl: 'https://calendar.google.com/calendar/ical/chs.net_1888n46si7f38h9rk200nv8i5rtu06gb6ko3ad1k60r3cd1n64%40resource.calendar.google.com/public/basic.ics' }
       ];
 
       const state = {
@@ -403,7 +403,7 @@
         roomName: params.get('room') || 'Administrative Conference Room',
         appsScriptUrl: params.get('script') || DEFAULT_APPS_SCRIPT_URL,
         icsUrl: DEFAULT_LIVE_ICS_URL,
-        settingsPin: '1234',
+        settingsPin: '4242',
         easterEggUrl: 'https://www.youtube.com/shorts/dvn5tNY3h6w',
         events: [],
         lastSyncSource: 'none',
